@@ -1,0 +1,10 @@
+google-generativeai>=0.8.0
+neo4j>=5.0.0
+PyYAML>=6.0
+tenacity>=8.0
+ebooklib>=0.18
+beautifulsoup4>=4.12
+moviepy>=1.0.3
+selenium>=4.20.0
+webdriver-manager>=4.0.0
+python-dotenv>=1.0.0

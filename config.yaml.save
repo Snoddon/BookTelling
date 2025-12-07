@@ -1,0 +1,21 @@
+# BookTelling 配置
+
+文件
+gemini:
+  model: "gemini-1.5-flash"
+  temperature: 0.7
+
+neo4j:
+  uri: "bolt://localhost:7687"
+  user: "neo4j"
+  password: "BookTelling"
+
+paths:
+  books_dir: "./books"
+  output_dir: "./output"
+
+video:
+  resolution: [1280, 720]
+  fps: 24
+  font_size: 48
+  duration_per_scene: 5

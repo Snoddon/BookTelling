@@ -1,0 +1,17 @@
+# Neo4j
+neo4j/
+*.log
+nohup.out
+
+# Python
+__pycache__/
+*.pyc
+.env
+venv/
+
+# Config files with secrets (DO NOT COMMIT!)
+config.yaml
+
+# OS
+.DS_Store
+Thumbs.db
