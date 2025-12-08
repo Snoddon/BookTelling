@@ -192,11 +192,52 @@ class GeminiClient:
         self.entity_types = config.get("entity_types", [
             "PERSON", "ORGANIZATION", "LOCATION", "GOD", "EVENT", "CREATURE", "WEAPON_OR_TOOL"
         ])
+        self.model = genai.GenerativeModel(self.model_name)
+
 
     @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))
     def extract_entities(self, text: str):
         prompt = create_extraction_prompt(self.entity_types, text)
-        model = genai.GenerativeModel(self.model_name)
+        #model = genai.GenerativeModel(self.model_name)
+        model=self.model
         response = model.generate_content(prompt)
         nodes, relationships = parse_extraction_output(response.text)
         return {"nodes": nodes, "relationships": relationships}
+
+    def generate_text(self, prompt: str, max_tokens: int = 256) -> str:
+        import google.generativeai as genai
+        try:
+            # 使用最新推荐的 safety_settings 格式
+            safety_settings = {
+                genai.types.HarmCategory.HARM_CATEGORY_HATE_SPEECH: genai.types.HarmBlockThreshold.BLOCK_NONE,
+                genai.types.HarmCategory.HARM_CATEGORY_HARASSMENT: genai.types.HarmBlockThreshold.BLOCK_NONE,
+                genai.types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT: genai.types.HarmBlockThreshold.BLOCK_NONE,
+                genai.types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT: genai.types.HarmBlockThreshold.BLOCK_NONE,
+            }
+    
+            response = self.model.generate_content(
+                prompt,
+                generation_config=genai.types.GenerationConfig(
+                    max_output_tokens=max_tokens,
+                    temperature=0.3,
+                    top_p=0.8,
+                ),
+                safety_settings=safety_settings
+            )
+    
+            # 检查是否因安全原因被阻止
+            if not response.candidates:
+                return "(无候选输出 - 可能被安全过滤)"
+    
+            candidate = response.candidates[0]
+            if hasattr(candidate, 'finish_reason') and candidate.finish_reason == "SAFETY":
+                return "(内容因安全策略被阻止)"
+    
+            if candidate.content.parts:
+                text = candidate.content.parts[0].text.strip()
+                return text if text else "(空输出)"
+            else:
+                return "(无文本部分)"
+    
+        except Exception as e:
+            return f"(异常: {str(e)})"
